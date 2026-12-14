@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:FrameLab"
+             x:Class="FrameLab.MainPage"
+             Title="Запись на занятие по фотографии" BackgroundColor="#F2F5F7" SafeAreaEdges="All">
+    <ScrollView x:Name="PageScroll" BackgroundColor="#F2F5F7">
+        <VerticalStackLayout Padding="16,16,16,32" Spacing="14" MaximumWidthRequest="640"
+                             HorizontalOptions="Fill">
+            <Grid ColumnDefinitions="*,34" RowDefinitions="Auto" ColumnSpacing="12"
+                  Margin="5,8,5,6">
+                <Label Grid.Row="0" Grid.Column="0" Text="Запись на занятие по&#160;фотографии"
+                       FontSize="24" FontAttributes="Bold" VerticalOptions="Center"
+                       LineBreakMode="WordWrap" SemanticProperties.HeadingLevel="Level1" />
+                <Image Grid.Row="0" Grid.Column="1" Source="studio.png" Aspect="AspectFit"
+                       HeightRequest="32" WidthRequest="32" VerticalOptions="Center" />
+            </Grid>
+
+            <Border Style="{StaticResource Sheet}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Контакты" FontSize="20" FontAttributes="Bold"
+                           SemanticProperties.HeadingLevel="Level2" />
+                    <Label Text="Оба поля обязательны" TextColor="{StaticResource Muted}" FontSize="14" />
+                    <Label Text="Имя" FontSize="15" FontAttributes="Bold" Margin="0,9,0,0" />
+                    <Entry x:Name="NameEntry" Placeholder="Например, Саша" Keyboard="Text" MaxLength="50"
+                           ReturnType="Next" TextChanged="OnAnswerChanged" SemanticProperties.Description="Имя" />
+                    <Label x:Name="NameError" Text="Укажите имя" TextColor="{StaticResource Accent}"
+                           FontSize="14" IsVisible="False" />
+                    <Label Text="Электронная почта" FontSize="15" FontAttributes="Bold" Margin="0,8,0,0" />
+                    <Entry x:Name="EmailEntry" Placeholder="name@example.com" Keyboard="Email" MaxLength="120"
+                           ReturnType="Done" TextChanged="OnAnswerChanged" IsSpellCheckEnabled="False"
+                           SemanticProperties.Description="Электронная почта" />
+                    <Label x:Name="EmailError" Text="Проверьте адрес почты" TextColor="{StaticResource Accent}"
+                           FontSize="14" IsVisible="False" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Sheet}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Занятие" FontSize="20" FontAttributes="Bold" Margin="0,0,0,6"
+                           SemanticProperties.HeadingLevel="Level2" />
+                    <Label Text="Что хотите снимать?" FontSize="15" FontAttributes="Bold" />
+                    <Picker x:Name="TopicPicker" Title="Выберите тему" SelectedIndexChanged="OnAnswerChanged"
+                            TextColor="{StaticResource Ink}" TitleColor="{StaticResource Muted}"
+                            MinimumHeightRequest="46" FontSize="16">
+                        <Picker.Items>
+                            <x:String>Студийный портрет</x:String>
+                            <x:String>Предметная съемка</x:String>
+                            <x:String>Еда и напитки</x:String>
+                            <x:String>Движение в кадре</x:String>
+                        </Picker.Items>
+                    </Picker>
+                    <Label Text="Желаемая дата" FontSize="15" FontAttributes="Bold" Margin="0,8,0,0" />
+                    <DatePicker x:Name="SessionDate" Format="dd.MM.yyyy" TextColor="{StaticResource Ink}"
+                                MinimumDate="{x:Static local:MainPage.FirstDay}"
+                                MaximumDate="{x:Static local:MainPage.LastDay}"
+                                Date="{x:Static local:MainPage.StartDay}"
+                                MinimumHeightRequest="46" FontSize="16" DateSelected="OnAnswerChanged" />
+                    <Label Text="Количество участников" FontSize="15" FontAttributes="Bold"
+                           Margin="0,8,0,0" />
+                    <Grid ColumnDefinitions="32,Auto" RowDefinitions="Auto" HorizontalOptions="Start"
+                          Margin="0,0,0,2" ColumnSpacing="8">
+                        <Stepper x:Name="ParticipantsStepper" Grid.Row="0" Grid.Column="1"
+                                 Minimum="1" Maximum="4" Increment="1" Value="1"
+                                 ValueChanged="OnAnswerChanged" SemanticProperties.Description="Количество участников" />
+                        <Label Grid.Row="0" Grid.Column="0" FontSize="19" FontAttributes="Bold"
+                               VerticalOptions="Center" HorizontalOptions="Center" TextColor="{StaticResource Ink}"
+                               Text="{Binding Source={x:Reference ParticipantsStepper}, Path=Value, Mode=OneWay, StringFormat='{0:0}'}" />
+                    </Grid>
+                    <BoxView Color="{StaticResource Rule}" HeightRequest="1" Margin="0,8" />
+                    <Label Text="Опыт съемки" FontSize="15" FontAttributes="Bold" />
+                    <VerticalStackLayout Spacing="0">
+                        <RadioButton x:Name="BeginnerRadio" GroupName="Experience" Value="start"
+                                     Content="Только начинаю" IsChecked="True" CheckedChanged="OnAnswerChanged" />
+                        <RadioButton x:Name="BasicRadio" GroupName="Experience" Value="basic"
+                                     Content="Знаю основы" CheckedChanged="OnAnswerChanged" />
+                        <RadioButton x:Name="RegularRadio" GroupName="Experience" Value="regular"
+                                     Content="Снимаю регулярно" CheckedChanged="OnAnswerChanged" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Sheet}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Оборудование" FontSize="20" FontAttributes="Bold"
+                           SemanticProperties.HeadingLevel="Level2" />
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10">
+                        <Label Grid.Row="0" Grid.Column="0" Text="Нужна камера студии"
+                               VerticalOptions="Center" FontSize="15" />
+                        <Switch x:Name="LoanSwitch" Grid.Row="0" Grid.Column="1" IsToggled="False"
+                                OnColor="#B54C27" Toggled="OnAnswerChanged"
+                                SemanticProperties.Description="Нужна камера студии" />
+                        <Label Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                               IsVisible="{Binding Source={x:Reference LoanSwitch}, Path=IsToggled, Mode=OneWay}"
+                               Text="Для камеры студии понадобится своя карта памяти SD."
+                               FontSize="14" TextColor="{StaticResource Muted}" Margin="0,0,0,6" />
+                    </Grid>
+                    <Label Text="Что еще понадобится?" FontSize="15" FontAttributes="Bold" />
+                    <Grid ColumnDefinitions="32,*" RowDefinitions="Auto,Auto" ColumnSpacing="4" RowSpacing="2">
+                        <CheckBox x:Name="TripodCheck" Grid.Row="0" Grid.Column="0" Color="#A63D1D"
+                                  IsChecked="False" CheckedChanged="OnAnswerChanged"
+                                  MinimumWidthRequest="0" WidthRequest="32" HeightRequest="42"
+                                  HorizontalOptions="Start" VerticalOptions="Center"
+                                  SemanticProperties.Description="Штатив" />
+                        <Label Grid.Row="0" Grid.Column="1" Text="Штатив" VerticalOptions="Center"
+                               FontSize="15" HorizontalOptions="Start">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnTripodTapped" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                        <CheckBox x:Name="ReflectorCheck" Grid.Row="1" Grid.Column="0" Color="#A63D1D"
+                                  IsChecked="False" CheckedChanged="OnAnswerChanged"
+                                  MinimumWidthRequest="0" WidthRequest="32" HeightRequest="42"
+                                  HorizontalOptions="Start" VerticalOptions="Center"
+                                  SemanticProperties.Description="Отражатель" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="Отражатель" VerticalOptions="Center"
+                               FontSize="15" HorizontalOptions="Start">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnReflectorTapped" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </Grid>
+                    <Label Text="Пожелания к занятию" Margin="0,6,0,0" FontSize="15" FontAttributes="Bold" />
+                    <Editor x:Name="NotesEditor" Placeholder="Например, хочу снять портрет с боковым светом"
+                            AutoSize="TextChanges" MaxLength="300" MinimumHeightRequest="84"
+                            FontSize="15" TextColor="{StaticResource Ink}" PlaceholderColor="#657384"
+                            TextChanged="OnAnswerChanged" SemanticProperties.Description="Пожелания к занятию" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Показать результат" Clicked="OnShowClicked" BackgroundColor="#A63D1D"
+                    TextColor="White" Margin="0,2,0,0" />
+            <Border x:Name="ResultBlock" Style="{StaticResource Sheet}" IsVisible="False">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Ваша анкета" FontSize="20" FontAttributes="Bold"
+                           SemanticProperties.HeadingLevel="Level2" />
+                    <Label x:Name="AnswersLabel" FontSize="16" LineHeight="1.25" LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+            </Border>
+            <Button Text="Очистить" Clicked="OnClearClicked"
+                    BackgroundColor="#E1E9EF" TextColor="{StaticResource Ink}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
